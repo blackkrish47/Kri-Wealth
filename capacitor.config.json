@@ -1,0 +1,11 @@
+{
+"appId": "com.kriwealth.app",
+"appName": "Kri Wealth",
+"webDir": "www",
+"server": {
+"androidScheme": "https"
+},
+"android": {
+"backgroundColor": "#07080A"
+}
+}
