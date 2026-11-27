@@ -1,47 +1,51 @@
-name: Build Kri Wealth Android APK
+name: Build Android APK
 
 on:
-push:
-branches: [ main, master ]
-workflow_dispatch:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
-build-android:
-runs-on: ubuntu-latest
+  build-android:
+    runs-on: ubuntu-latest
 
-steps:
-  - name: Checkout repository
-    uses: actions/checkout@v4
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-  - name: Set up Node.js
-    uses: actions/setup-node@v4
-    with:
-      node-version: '20'
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
-  - name: Set up Java 17
-    uses: actions/setup-java@v4
-    with:
-      distribution: 'temurin'
-      java-version: '17'
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
 
-  - name: Install Capacitor & build web bundle
-    run: |
-      npm install
-      npm run build
+      - name: Install dependencies
+        run: npm install
 
-  - name: Generate Android project & sync assets
-    run: |
-      npx cap add android
-      npx cap sync android
+      - name: Prepare web folder
+        run: |
+          mkdir -p www
+          cp index.html www/
 
-  - name: Build Debug APK with Gradle
-    run: |
-      cd android
-      chmod +x gradlew
-      ./gradlew assembleDebug
+      - name: Add Android platform & sync
+        run: |
+          npx cap add android
+          npx cap sync android
 
-  - name: Upload Kri Wealth APK Artifact
-    uses: actions/upload-artifact@v4
-    with:
-      name: Kri-Wealth-Android-APK
-      path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kri-Wealth-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
