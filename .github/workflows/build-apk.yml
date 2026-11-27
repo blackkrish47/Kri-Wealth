@@ -26,17 +26,23 @@ jobs:
           java-version: '17'
 
       - name: Install dependencies
-        run: npm install
+        run: |
+          npm install
+          npm install -D @capacitor/assets
 
       - name: Prepare web folder
         run: |
           mkdir -p www
           cp index.html www/
 
-      - name: Add Android platform & sync
-        run: |
-          npx cap add android
-          npx cap sync android
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Generate App Icon & Splash Screen
+        run: npx capacitor-assets generate --android
+
+      - name: Sync Android project
+        run: npx cap sync android
 
       - name: Build Debug APK
         run: |
